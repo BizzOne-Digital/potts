@@ -25,6 +25,7 @@ export default async function PrivacyPolicyPage() {
               <ul>
                 <li>Quote requests: your name, email, phone number, device details, location, agencies of interest, and any notes you add. SD card requests also include a shipping address.</li>
                 <li>Contact messages: your name, email, optional phone number, subject, and message.</li>
+                <li>Reviews: your name, optional location, rating, and review, which we may publish on this website. Your email address is also collected but never published.</li>
               </ul>
             </div>
             <div>
@@ -34,6 +35,10 @@ export default async function PrivacyPolicyPage() {
             <div>
               <h2>Service providers</h2>
               <p>Submissions are stored in a hosted database and may be delivered to us by email. The companies that provide our website hosting, database, and email process this information only so the website can operate.</p>
+            </div>
+            <div>
+              <h2>Online payments</h2>
+              <p>Online payments are completed on the payment provider&apos;s own website under its privacy policy. This website does not receive or store your card details.</p>
             </div>
             <div>
               <h2>Cookies and abuse prevention</h2>

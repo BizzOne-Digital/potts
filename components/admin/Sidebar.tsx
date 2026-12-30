@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, FileText, Images, LayoutDashboard, LogOut, Mail, Menu, Package, PencilLine, Settings, Wrench, X } from "lucide-react";
+import { ExternalLink, FileText, Images, LayoutDashboard, LogOut, Mail, Menu, Package, PencilLine, Settings, Star, Wrench, X } from "lucide-react";
 import Link from "next/link";
 import { reloadTo } from "@/lib/auth/navigate";
 import { usePathname } from "next/navigation";
@@ -12,6 +12,7 @@ const LINKS = [
   { href: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/quotes", label: "Quotes", icon: FileText },
   { href: "/admin/messages", label: "Messages", icon: Mail },
+  { href: "/admin/reviews", label: "Reviews", icon: Star },
   { href: "/admin/services", label: "Services", icon: Wrench },
   { href: "/admin/products", label: "Products", icon: Package },
   { href: "/admin/gallery", label: "Gallery", icon: Images },

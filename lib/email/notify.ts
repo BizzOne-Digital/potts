@@ -3,9 +3,9 @@ import type { EmailStatus } from "@/lib/constants";
 import { defaultSettings } from "@/lib/content/defaults";
 import { env } from "@/lib/env";
 import { SITE_URL } from "@/lib/site";
-import { ContactMessage, QuoteRequest, SiteSettings } from "@/models";
+import { ContactMessage, QuoteRequest, Review, SiteSettings } from "@/models";
 import { sendMail, type Mail } from "./mailer";
-import { contactNotification, quoteAcknowledgment, quoteNotification } from "./templates";
+import { contactNotification, quoteAcknowledgment, quoteNotification, reviewNotification } from "./templates";
 
 async function deliver(mail: Mail): Promise<EmailStatus> {
   try {
@@ -44,4 +44,11 @@ export async function notifyContact(id: string) {
   const emailStatus = await deliver({ to: owner.email, replyTo: message.email, ...contactNotification(message, `${SITE_URL}/admin/messages/${id}`) });
   await ContactMessage.updateOne({ _id: id }, { emailStatus }, { timestamps: false });
   return emailStatus;
+}
+
+export async function notifyReview(id: string) {
+  const review = await Review.findById(id).lean();
+  if (!review) return;
+  const owner = await getOwner();
+  await deliver({ to: owner.email, replyTo: review.email, ...reviewNotification(review, `${SITE_URL}/admin/reviews?status=pending`) });
 }

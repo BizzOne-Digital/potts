@@ -101,4 +101,5 @@ export const defaultSettings: SettingsView = {
   facebookUrl: "",
   instagramUrl: "",
   youtubeUrl: "",
+  paymentUrl: "",
 };

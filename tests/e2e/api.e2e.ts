@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { after, before, describe, it } from "node:test";
 import mongoose from "mongoose";
 import sharp from "sharp";
-import { ContactMessage, GalleryImage, Product, QuoteRequest, Service, StoredUpload } from "@/models";
+import { ContactMessage, GalleryImage, Product, QuoteRequest, Review, Service, StoredUpload } from "@/models";
 import { assertSharedDatabase, BASE, login, post, quoteInput, randomIp, startSmtp, until } from "./helpers";
 
 let admin: Awaited<ReturnType<typeof login>>;
@@ -37,7 +37,7 @@ describe("access control", () => {
       ["POST", "/api/admin/products"], ["PATCH", `/api/admin/products/${id}`], ["DELETE", `/api/admin/products/${id}`], ["PATCH", `/api/admin/quotes/${id}`],
       ["DELETE", `/api/admin/quotes/${id}`], ["POST", `/api/admin/quotes/${id}/notify`], ["GET", "/api/admin/quotes/export"], ["PATCH", `/api/admin/messages/${id}`],
       ["DELETE", `/api/admin/messages/${id}`], ["POST", `/api/admin/messages/${id}/notify`], ["POST", "/api/admin/gallery"], ["PATCH", `/api/admin/gallery/${id}`],
-      ["DELETE", `/api/admin/gallery/${id}`], ["POST", "/api/admin/gallery/order"], ["PUT", "/api/admin/pages/home"], ["PUT", "/api/admin/settings"],
+      ["DELETE", `/api/admin/gallery/${id}`], ["POST", "/api/admin/gallery/order"], ["PUT", "/api/admin/pages/home"], ["PUT", "/api/admin/settings"], ["PATCH", `/api/admin/reviews/${id}`], ["DELETE", `/api/admin/reviews/${id}`],
       ["POST", "/api/admin/auth/password"], ["POST", "/api/admin/auth/logout"],
     ];
     for (const cookie of ["", "potts_admin_session=forged-token-value"]) {
@@ -279,10 +279,56 @@ describe("content management updates the live site", () => {
   });
 });
 
+describe("customer reviews", () => {
+  const input = (overrides: object = {}) => ({ submissionId: randomUUID(), name: "Review Person", email: "private-reviewer@example.com", location: "Towson, Maryland", rating: "4", text: `Clear setup ${randomUUID()}`, ...overrides });
+  it("stays private until published, never shows the email, and can be hidden and deleted", async () => {
+    const review = input({ status: "published" });
+    assert.equal((await post("/api/reviews", review)).status, 201);
+    assert.equal((await post("/api/reviews", review)).status, 201);
+    const saved = await Review.find({ submissionId: review.submissionId }).lean();
+    assert.deepEqual([saved.length, saved[0].status, saved[0].rating], [1, "pending", 4]);
+    const url = `/api/admin/reviews/${saved[0]._id}`;
+    assert.ok(!(await page("/reviews")).includes(review.text));
+    assert.ok((await (await admin.call("GET", "/admin/reviews?status=pending")).text()).includes(review.text));
+    assert.equal((await admin.call("PATCH", url, { status: "invented" })).status, 422);
+    assert.equal((await admin.call("PATCH", url, { status: "published", text: "Changed" })).status, 200);
+    for (const path of ["/", "/reviews"]) {
+      const html = await page(path);
+      assert.ok(html.includes(review.text), path);
+      assert.ok(!html.includes("private-reviewer"), path);
+    }
+    assert.equal((await admin.call("PATCH", url, { status: "hidden" })).status, 200);
+    assert.ok(!(await page("/reviews")).includes(review.text));
+    assert.equal((await admin.call("DELETE", url)).status, 200);
+    assert.equal(await Review.countDocuments({ _id: saved[0]._id }), 0);
+  });
+  it("rejects invalid, automated and repeated reviews", async () => {
+    for (const bad of [{ rating: "" }, { rating: "6" }, { rating: "4.5" }, { text: "Short" }, { email: "nope" }]) assert.equal((await post("/api/reviews", input(bad))).status, 422, JSON.stringify(bad));
+    assert.equal((await post("/api/reviews", input({ companyWebsite: "spam" }))).status, 400);
+    const headers = { "x-real-ip": randomIp() };
+    let status = 0;
+    for (let attempt = 0; attempt < 5; attempt++) status = (await post("/api/reviews", input({ name: "Limited" }), headers)).status;
+    assert.equal(status, 429);
+  });
+});
+
+describe("online payment link", () => {
+  it("shows the payment button only when a safe link is saved", async () => {
+    const { defaultSettings } = await import("@/lib/content/defaults");
+    const paymentUrl = "https://buy.stripe.com/test_example";
+    assert.ok((await page("/pay-online")).includes("payment instructions"));
+    for (const bad of ["http://pay.example.com", "javascript:alert(1)", "pay me"]) assert.equal((await admin.call("PUT", "/api/admin/settings", { ...defaultSettings, paymentUrl: bad })).status, 422, bad);
+    assert.equal((await admin.call("PUT", "/api/admin/settings", { ...defaultSettings, paymentUrl })).status, 200);
+    assert.ok((await page("/pay-online")).includes(`href="${paymentUrl}"`));
+    await admin.call("PUT", "/api/admin/settings", defaultSettings);
+    assert.ok(!(await page("/pay-online")).includes(paymentUrl));
+  });
+});
+
 describe("public pages", () => {
   it("have unique metadata, canonical links and valid structured data", async () => {
     const titles = new Set<string>();
-    for (const path of ["/", "/about", "/services", "/get-a-quote", "/contact", "/privacy-policy"]) {
+    for (const path of ["/", "/about", "/services", "/get-a-quote", "/reviews", "/pay-online", "/contact", "/privacy-policy"]) {
       const response = await fetch(BASE + path);
       const html = await response.text();
       assert.equal(response.status, 200);
@@ -293,11 +339,11 @@ describe("public pages", () => {
       for (const [, json] of html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)) JSON.parse(json);
       assert.match(response.headers.get("content-security-policy") ?? "", /frame-ancestors 'none'/);
     }
-    assert.equal(titles.size, 6);
+    assert.equal(titles.size, 8);
   });
   it("keeps admin out of search engines and lists every page in the sitemap", async () => {
     assert.match(await page("/robots.txt"), /Disallow: \/admin/);
-    assert.equal((await page("/sitemap.xml")).match(/<loc>/g)?.length, 6);
+    assert.equal((await page("/sitemap.xml")).match(/<loc>/g)?.length, 8);
     assert.match((await fetch(`${BASE}/admin/login`)).headers.get("x-robots-tag") ?? "", /noindex/);
     assert.equal((await fetch(`${BASE}/missing-page`)).status, 404);
   });

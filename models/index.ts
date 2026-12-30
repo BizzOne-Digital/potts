@@ -6,6 +6,7 @@ export { PageContent } from "./PageContent";
 export { Product } from "./Product";
 export { QuoteRequest } from "./QuoteRequest";
 export { RateLimit } from "./RateLimit";
+export { Review } from "./Review";
 export { Service } from "./Service";
 export { SiteSettings } from "./SiteSettings";
 export { StoredUpload } from "./StoredUpload";

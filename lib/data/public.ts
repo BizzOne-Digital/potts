@@ -6,8 +6,8 @@ import { defaultProducts, defaultServices, defaultSettings } from "@/lib/content
 import { mergePageData, type PageData, type PageKey } from "@/lib/content/definitions";
 import { connectDb } from "@/lib/db/connect";
 import { env } from "@/lib/env";
-import { GalleryImage, PageContent, Product, Service, SiteSettings } from "@/models";
-import type { GalleryView, ProductView, ServiceView, SettingsView } from "@/types";
+import { GalleryImage, PageContent, Product, Review, Service, SiteSettings } from "@/models";
+import type { GalleryView, ProductView, ReviewSummary, ServiceView, SettingsView } from "@/types";
 import { applyProductPricing, toProductView, toServiceView } from "./serialize";
 
 /**
@@ -43,6 +43,7 @@ export const getSettings = cachedContent<SettingsView>("settings", "settings", d
     facebookUrl: doc.facebookUrl ?? "",
     instagramUrl: doc.instagramUrl ?? "",
     youtubeUrl: doc.youtubeUrl ?? "",
+    paymentUrl: doc.paymentUrl ?? "",
   };
 });
 
@@ -75,4 +76,18 @@ export async function getPage<K extends PageKey>(key: K): Promise<PageData<K>> {
 export const getGallery = cachedContent<GalleryView[]>("gallery", "gallery", [], async () => {
   const docs = await GalleryImage.find({ published: true }).sort({ order: 1, _id: 1 }).limit(24).lean();
   return docs.map((doc) => ({ id: String(doc._id), url: doc.url, alt: doc.alt, caption: doc.caption, published: true }));
+});
+
+/** Email addresses are never selected, so they cannot reach a public page. */
+export const getReviews = cachedContent<ReviewSummary>("reviews", "reviews", { items: [], count: 0, average: 0 }, async () => {
+  const published = { status: "published" as const };
+  const [docs, [totals]] = await Promise.all([
+    Review.find(published).select("name location rating text").sort({ createdAt: -1 }).limit(60).lean(),
+    Review.aggregate<{ count: number; average: number }>([{ $match: published }, { $group: { _id: null, count: { $sum: 1 }, average: { $avg: "$rating" } } }]),
+  ]);
+  return {
+    items: docs.map((doc) => ({ id: String(doc._id), name: doc.name, location: doc.location, rating: doc.rating, text: doc.text })),
+    count: totals?.count ?? 0,
+    average: totals?.average ?? 0,
+  };
 });

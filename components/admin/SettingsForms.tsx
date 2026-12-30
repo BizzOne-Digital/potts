@@ -37,6 +37,9 @@ export function SettingsForm({ settings }: { settings: SettingsView }) {
           <ImageUpload id="socialImage" label="Social sharing image" folder="misc" value={socialImage || "/images/og.jpg"} hint="1200 x 630." error={errors.socialImage} removeLabel={socialImage && socialImage !== "/images/og.jpg" ? "Remove and use original" : ""} onChange={setSocialImage} />
         </div>
       </Panel>
+      <Panel title="Online payments">
+        <Field id="paymentUrl" label="Payment link" optional hint="Paste a payment link from Stripe, PayPal, or Square that lets the customer enter the amount. Until one is added, the Pay Online page asks customers to contact you." error={errors.paymentUrl}>{(props) => <Input {...props} name="paymentUrl" type="url" placeholder="https://" maxLength={500} defaultValue={settings.paymentUrl} />}</Field>
+      </Panel>
       <Panel title="Social links">
         <p className="-mt-3 mb-5 text-slate">Only links you add here appear on the website.</p>
         <div className="grid gap-5 sm:grid-cols-2">

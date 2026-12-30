@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ButtonLink } from "@/components/common/ButtonLink";
-import { NAV_LINKS } from "@/lib/site";
+import { HEADER_LINKS } from "@/lib/site";
 import { cn } from "@/lib/utils/cn";
 
 const MobileMenu = dynamic(() => import("./MobileMenu"), { ssr: false });
@@ -38,7 +38,7 @@ export function Header({ logo }: { logo: React.ReactNode }) {
         <div className="hidden items-center gap-7 lg:flex xl:gap-9">
           <nav aria-label="Main">
             <ul className="flex items-center gap-6 xl:gap-8">
-              {NAV_LINKS.map(({ href, label }) => {
+              {HEADER_LINKS.map(({ href, label }) => {
                 const active = pathname === href;
                 return (
                   <li key={href}>
@@ -58,7 +58,10 @@ export function Header({ logo }: { logo: React.ReactNode }) {
             </ul>
           </nav>
           <span aria-hidden className="h-9 w-px bg-line" />
-          <ButtonLink href="/get-a-quote" className="whitespace-nowrap">Get a Quote</ButtonLink>
+          <div className="flex gap-3">
+            <ButtonLink href="/pay-online" variant="outline" className="whitespace-nowrap">Pay Online</ButtonLink>
+            <ButtonLink href="/get-a-quote" className="whitespace-nowrap">Get a Quote</ButtonLink>
+          </div>
         </div>
         <button
           ref={toggleRef}

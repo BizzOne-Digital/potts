@@ -1,5 +1,6 @@
 import type { ContactMessageDoc } from "@/models/ContactMessage";
 import type { QuoteRequestDoc } from "@/models/QuoteRequest";
+import type { ReviewDoc } from "@/models/Review";
 
 const escapeHtml = (value: string) =>
   value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
@@ -60,6 +61,18 @@ export function contactNotification(message: ContactMessageDoc, adminUrl: string
       "New contact message",
       `${message.fullName} sent a message. Reply to this email to reach them directly.`,
       [["Name", message.fullName], ["Email", message.email], ["Phone", message.phone], ["Subject", message.subject], ["Message", message.message]],
+      { label: "Open in dashboard", url: adminUrl },
+    ),
+  };
+}
+
+export function reviewNotification(review: ReviewDoc, adminUrl: string) {
+  return {
+    subject: "New customer review waiting for approval",
+    ...render(
+      "New customer review",
+      "It is not on the website yet. Open the dashboard to publish or hide it.",
+      [["Name", review.name], ["Email", review.email], ["Location", review.location], ["Rating", `${review.rating} out of 5`], ["Review", review.text]],
       { label: "Open in dashboard", url: adminUrl },
     ),
   };

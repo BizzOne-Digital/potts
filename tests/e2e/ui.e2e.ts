@@ -3,10 +3,10 @@ import { after, before, describe, it } from "node:test";
 import mongoose from "mongoose";
 import { chromium, type Browser, type BrowserContext, type Page } from "playwright";
 import sharp from "sharp";
-import { ContactMessage, QuoteRequest, Service, StoredUpload } from "@/models";
+import { ContactMessage, QuoteRequest, Review, Service, StoredUpload } from "@/models";
 import { ADMIN, assertSharedDatabase, BASE, quoteInput, randomIp } from "./helpers";
 
-const PUBLIC = ["/", "/about", "/services", "/get-a-quote", "/contact", "/privacy-policy"];
+const PUBLIC = ["/", "/about", "/services", "/get-a-quote", "/reviews", "/pay-online", "/contact", "/privacy-policy"];
 let browser: Browser;
 const problems: string[] = [];
 
@@ -136,6 +136,24 @@ describe("public website", { concurrency: true }, () => {
     const saved = await QuoteRequest.find({ fullName: marker }).lean();
     assert.equal(saved.length, 1);
     assert.equal(saved[0].sdCard?.scannerModel, "BCD436HP");
+    await context.close();
+  });
+
+  it("submits a review with a star rating", async () => {
+    const context = await open(390);
+    const page = await context.newPage();
+    await page.goto(`${BASE}/reviews`);
+    const text = `Works well at home ${Date.now()}`;
+    await page.getByRole("button", { name: "Submit Review" }).click();
+    await page.getByText("Choose a rating").waitFor();
+    await page.waitForFunction(() => document.activeElement?.getAttribute("role") === "radiogroup");
+    await page.getByRole("radio", { name: "4 stars" }).check();
+    await page.getByLabel("Your review").fill(text);
+    await page.getByLabel("Name", { exact: false }).first().fill("UI Reviewer");
+    await page.getByLabel("Email address").fill("ui@example.com");
+    await page.getByRole("button", { name: "Submit Review" }).click();
+    await page.getByText("Thank you for your review").waitFor();
+    assert.equal((await Review.findOne({ text }).lean())?.rating, 4);
     await context.close();
   });
 

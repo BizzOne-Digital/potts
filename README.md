@@ -76,7 +76,7 @@ If `MONGODB_URI` is set but unreachable, the build stops on purpose instead of p
 - **Caching:** Public pages are static and refresh hourly. Saving in the admin expires the related cache tag, so changes appear on the next visit. Admin and submission data is never cached. Running the seed script against a live site can take up to an hour to show.
 - **Images:** Uploads are stored in MongoDB (`StoredUpload`) and served from `/api/uploads/...`. Files over 4MB are resized in the browser first because Vercel limits request bodies to 4.5MB. Unused images are removed automatically.
 - **Pricing:** When a published product is linked to a service, the product's price and availability are shown on the website.
-- **Rate limits:** Quotes and messages allow 6 per hour per address; sign-in allows 10 attempts per 15 minutes. Addresses are stored only as keyed hashes. The limits rely on the `x-real-ip` header, which Vercel sets. On another host, make sure the proxy overwrites that header.
+- **Rate limits:** Quotes and messages allow 6 per hour per address; reviews allow 4; sign-in allows 10 attempts per 15 minutes. Addresses are stored only as keyed hashes. The limits rely on the `x-real-ip` header, which Vercel sets. On another host, make sure the proxy overwrites that header.
 
 ```
 app/(website)   Public pages            lib/content     Editable fields and default copy
@@ -88,9 +88,15 @@ components      UI by area              scripts         Seed, admin account, loc
 
 Image serving is in `pages/api` because App Router handlers remove the `Content-Length` header.
 
-## Stripe (not active)
+## Online payments
 
-Payments are intentionally off. Prices are stored in cents, products are separate records, and quotes hold a final price, so Stripe Checkout can be added without changing existing data. Before building it, confirm the scope, account, shipping charges, taxes, and refund policy. The Stripe variables in `.env.example` are reserved and not read by the application.
+The Pay Online page sends customers to a payment link hosted by the provider. Paste the link under Admin > Settings > Online payments. Use a link that lets the customer enter the amount and a reference, because prices are quoted individually. Until a link is saved, the page asks customers to make contact instead.
+
+The website does not take card details, and payments are not matched to quotes automatically: check the provider's dashboard, then update the quote status. Full Stripe Checkout is not built. The Stripe variables in `.env.example` are reserved and not read by the application.
+
+## Reviews
+
+Customers submit reviews at `/reviews`. Each one is saved as pending and appears only after it is published under Admin > Reviews. Admins can publish, hide, or delete a review but not edit it. Email addresses are never shown publicly.
 
 ## Testing
 
@@ -112,4 +118,4 @@ Set `NEXT_PUBLIC_SITE_URL=http://localhost:3100` in `.env.local` for this, and r
 
 ## Images
 
-All site images and the logo were supplied by the client. The original package is kept in `design-assets/`, which is not published with the site.
+All site images and the logo were supplied by the client. The hero, service, desk, and social images show the client's Uniden SDS150, Uniden SDS200, and Unication G5+ photos. Originals are kept in `design-assets/`, which is not published with the site.

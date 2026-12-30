@@ -48,6 +48,9 @@ const home = {
   stepTwoText: area("How it works", "Step 2 text", "Tell us your location and the counties or agencies you would like to monitor where legally permitted and supported.", 240),
   stepThreeTitle: text("How it works", "Step 3 title", "Get Your Quote", 60),
   stepThreeText: area("How it works", "Step 3 text", "Receive a personalized quote for your programming requirements.", 240),
+  reviewsHeading: text("Reviews", "Heading", "Customer Reviews"),
+  reviewsText: area("Reviews", "Text when reviews are published", "What customers say about their scanner and pager programming.", 300),
+  reviewsEmptyText: area("Reviews", "Text before the first review", "Has Potts programmed your scanner or pager? Share your experience to help other listeners.", 300),
   ...seo(
     "Scanner & Unication Pager Programming | Potts Radio",
     "Professional scanner and Unication pager programming across the United States. Custom radio setups and pre-programmed SD cards tailored to your listening needs.",
@@ -133,6 +136,40 @@ const contact = {
   ),
 } satisfies Fields;
 
+const reviews = {
+  heading: text("Page header", "Heading", "Customer Reviews"),
+  intro: area("Page header", "Introduction", "Feedback from customers about their scanner and Unication pager programming.", 300),
+  headerImage: image("Page header", "Image", "/images/workstation.webp"),
+  listHeading: text("Reviews", "Heading", "What Customers Say"),
+  formHeading: text("Review form", "Heading", "Write a Review"),
+  formText: area("Review form", "Introduction", "Tell us how your programming worked out. Reviews are checked for spam before they appear on this page.", 300),
+  successText: area("Confirmation", "Message after submitting", "Your review has been received. It will appear on the website once it has been checked.", 400),
+  ...seo(
+    "Customer Reviews | Potts Radio & Scanner Programming",
+    "Read customer reviews of Potts Radio & Scanner Programming, or share your own experience with scanner and Unication pager programming.",
+  ),
+} satisfies Fields;
+
+const pay = {
+  heading: text("Page header", "Heading", "Pay Online"),
+  intro: area("Page header", "Introduction", "Pay for a confirmed scanner, pager, or SD card quote.", 300),
+  headerImage: image("Page header", "Image", "/images/service-frequency.webp"),
+  stepsHeading: text("How it works", "Heading", "How to Pay"),
+  stepOneTitle: text("How it works", "Step 1 title", "Confirm your quote", 60),
+  stepOneText: area("How it works", "Step 1 text", "Make sure you have received your final price before paying.", 240),
+  stepTwoTitle: text("How it works", "Step 2 title", "Have your details ready", 60),
+  stepTwoText: area("How it works", "Step 2 text", "You will need your quoted amount and the quote reference you received after submitting your request.", 240),
+  stepThreeTitle: text("How it works", "Step 3 title", "Complete your payment", 60),
+  stepThreeText: area("How it works", "Step 3 text", "Enter the quoted amount and include your quote reference so the payment can be matched to your order.", 240),
+  payHeading: text("Payment box", "Heading", "Pay for your quote"),
+  payText: area("Payment box", "Text", "Use the amount and reference from your quote. The payment page opens in a new tab.", 300),
+  payButton: text("Payment box", "Button", "Pay Now", 40),
+  ...seo(
+    "Pay Online | Potts Radio & Scanner Programming",
+    "Pay online for a confirmed scanner programming, Unication pager programming, or pre-programmed SD card quote.",
+  ),
+} satisfies Fields;
+
 const shared = {
   ctaHeading: text("Call to action banner", "Heading", "Ready to Get Started?"),
   ctaText: area("Call to action banner", "Text", "Get a custom quote for your scanner or Unication pager today.", 240),
@@ -145,6 +182,8 @@ export const pageDefinitions = {
   about: { label: "About Us", path: "/about", fields: about },
   services: { label: "Services", path: "/services", fields: services },
   quote: { label: "Get a Quote", path: "/get-a-quote", fields: quote },
+  reviews: { label: "Reviews", path: "/reviews", fields: reviews },
+  pay: { label: "Pay Online", path: "/pay-online", fields: pay },
   contact: { label: "Contact", path: "/contact", fields: contact },
   shared: { label: "Banner & Footer", path: null, fields: shared },
 } as const;

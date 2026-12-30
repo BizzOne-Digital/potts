@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { AVAILABILITY, PRICING_TYPES, QUOTE_STATUSES, REQUEST_TYPES } from "@/lib/constants";
+import { AVAILABILITY, PRICING_TYPES, QUOTE_STATUSES, REQUEST_TYPES, REVIEW_STATUSES } from "@/lib/constants";
 import { MIN_PASSWORD_LENGTH } from "@/lib/auth/constants";
 import { centsField, emailField, imageField, optionalText, phoneField, requiredText, slugField, stringList } from "./common";
 
@@ -65,6 +65,8 @@ export const quoteUpdateSchema = z
 
 export const messageUpdateSchema = z.object({ read: z.boolean(), archived: z.boolean() }).partial();
 
+export const reviewUpdateSchema = z.object({ status: z.enum(REVIEW_STATUSES) });
+
 export const galleryCreateSchema = z.object({
   url: imageField.refine((value) => value !== "", "Upload an image"),
   alt: requiredText("Image description", 200),
@@ -97,6 +99,20 @@ const socialUrl = (hosts: string[]) =>
       }
     }, `Enter a full https:// link on ${hosts[0]}`);
 
+const paymentUrl = z
+  .string()
+  .trim()
+  .max(500)
+  .refine((value) => {
+    if (value === "") return true;
+    try {
+      const url = new URL(value);
+      return url.protocol === "https:" && url.hostname.includes(".") && !url.username;
+    } catch {
+      return false;
+    }
+  }, "Enter the full https:// payment link");
+
 export const settingsSchema = z.object({
   businessName: requiredText("Business name", 120),
   logo: imageField,
@@ -108,4 +124,5 @@ export const settingsSchema = z.object({
   facebookUrl: socialUrl(["facebook.com"]),
   instagramUrl: socialUrl(["instagram.com"]),
   youtubeUrl: socialUrl(["youtube.com", "youtu.be"]),
+  paymentUrl: paymentUrl.default(""),
 });

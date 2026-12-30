@@ -1,16 +1,17 @@
 import "server-only";
 import type { QueryFilter } from "mongoose";
 import { getAdmin } from "@/lib/auth/session";
-import { PENDING_QUOTE_STATUSES, QUOTE_STATUSES, type QuoteStatus } from "@/lib/constants";
+import { PENDING_QUOTE_STATUSES, QUOTE_STATUSES, REVIEW_STATUSES, type QuoteStatus, type ReviewStatus } from "@/lib/constants";
 import { defaultSettings } from "@/lib/content/defaults";
 import { mergePageData, type PageKey } from "@/lib/content/definitions";
 import { connectDb } from "@/lib/db/connect";
-import { ContactMessage, GalleryImage, PageContent, Product, QuoteRequest, Service, SiteSettings } from "@/models";
+import { ContactMessage, GalleryImage, PageContent, Product, QuoteRequest, Review, Service, SiteSettings } from "@/models";
 import type { ContactMessageDoc } from "@/models/ContactMessage";
 import type { ProductDoc } from "@/models/Product";
 import type { QuoteRequestDoc } from "@/models/QuoteRequest";
+import type { ReviewDoc } from "@/models/Review";
 import type { ServiceDoc } from "@/models/Service";
-import type { GalleryView, MessageView, Paged, ProductView, QuoteDetail, QuoteListItem, ServiceView, SettingsView, WithId } from "@/types";
+import type { GalleryView, MessageView, Paged, ProductView, QuoteDetail, QuoteListItem, ReviewView, ServiceView, SettingsView, WithId } from "@/types";
 import { toProductView, toServiceView } from "./serialize";
 
 export const PAGE_SIZE = 15;
@@ -72,7 +73,7 @@ function toMessageView(doc: Lean<ContactMessageDoc>): MessageView {
 export async function getDashboard() {
   await authorize();
   const active = { archived: false };
-  const [total, fresh, pending, completed, messages, unread, services, quotes, recentMessages, emailFailures] = await Promise.all([
+  const [total, fresh, pending, completed, messages, unread, services, quotes, recentMessages, emailFailures, pendingReviews] = await Promise.all([
     QuoteRequest.countDocuments(active),
     QuoteRequest.countDocuments({ ...active, status: "new" }),
     QuoteRequest.countDocuments({ ...active, status: { $in: PENDING_QUOTE_STATUSES } }),
@@ -83,9 +84,10 @@ export async function getDashboard() {
     QuoteRequest.find(active).sort({ createdAt: -1 }).limit(6).lean(),
     ContactMessage.find(active).sort({ createdAt: -1 }).limit(5).lean(),
     QuoteRequest.countDocuments({ ...active, emailStatus: "failed" }),
+    Review.countDocuments({ status: "pending" }),
   ]);
   return {
-    stats: { total, fresh, pending, completed, messages, unread, services, emailFailures },
+    stats: { total, fresh, pending, completed, messages, unread, services, emailFailures, pendingReviews },
     quotes: quotes.map(toQuoteListItem),
     messages: recentMessages.map(toMessageView),
   };
@@ -166,6 +168,25 @@ export async function getMessage(id: string): Promise<MessageView | null> {
   if (!/^[a-f0-9]{24}$/i.test(id)) return null;
   const doc = await ContactMessage.findById(id).lean();
   return doc ? toMessageView(doc) : null;
+}
+
+export async function listReviews(params: SearchParams): Promise<Paged<ReviewView>> {
+  await authorize();
+  const filter: QueryFilter<ReviewDoc> = {};
+  const status = param(params, "status");
+  if ((REVIEW_STATUSES as readonly string[]).includes(status)) filter.status = status as ReviewStatus;
+  const term = param(params, "q");
+  if (term) {
+    const match = searchRegex(term);
+    filter.$or = ["name", "email", "text"].map((field) => ({ [field]: match }));
+  }
+  const total = await Review.countDocuments(filter);
+  const { page, pageCount, skip } = paginate(params, total);
+  const docs = await Review.find(filter).sort({ createdAt: -1 }).skip(skip).limit(PAGE_SIZE).lean();
+  const items = docs.map((doc) => ({
+    id: String(doc._id), name: doc.name, email: doc.email, location: doc.location, rating: doc.rating, text: doc.text, status: doc.status, createdAt: doc.createdAt.toISOString(),
+  }));
+  return { items, total, page, pageCount };
 }
 
 const withServiceId = (doc: Lean<ServiceDoc>): WithId<ServiceView> => ({ id: String(doc._id), ...toServiceView(doc) });

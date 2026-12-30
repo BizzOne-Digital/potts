@@ -6,7 +6,7 @@ import { quoteHref } from "@/lib/site";
 import { resolveImage } from "@/lib/uploads/shared";
 
 export function Hero({ content }: { content: PageData<"home"> }) {
-  const common = { alt: "Handheld radio scanner, desktop scanner, and Unication-style pager", sizes: "100vw", quality: 85 };
+  const common = { alt: "Uniden SDS150 handheld scanner, Uniden SDS200 base station scanner, and Unication G5+ pager", sizes: "100vw", quality: 85 };
   const { props: desktop } = getImageProps({ ...common, src: resolveImage(content.heroImageDesktop), width: 2400, height: 1350 });
   const { props: mobile } = getImageProps({ ...common, src: resolveImage(content.heroImageMobile), width: 1080, height: 1600 });
 

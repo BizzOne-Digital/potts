@@ -7,6 +7,7 @@ export const CACHE_TAGS = {
   products: "products",
   pages: "pages",
   gallery: "gallery",
+  reviews: "reviews",
 } as const;
 
 export type CacheTag = keyof typeof CACHE_TAGS;

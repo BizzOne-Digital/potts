@@ -1,4 +1,4 @@
-import { CircleAlert } from "lucide-react";
+import { CircleAlert, Star } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AdminHeading, Badge, EmptyState, Panel, QuoteBadge } from "@/components/admin/parts";
@@ -26,6 +26,9 @@ export default async function DashboardPage() {
       <AdminHeading title="Dashboard" text="Quote requests and messages from the website. Archived items are not counted." />
       {stats.emailFailures ? (
         <p className="mb-6 flex gap-3 rounded-lg border border-fire/40 bg-white p-4"><CircleAlert className="size-5 shrink-0 text-fire" aria-hidden />{stats.emailFailures} quote {stats.emailFailures === 1 ? "notification" : "notifications"} could not be emailed. The requests are saved in Quotes.</p>
+      ) : null}
+      {stats.pendingReviews ? (
+        <p className="mb-6 flex flex-wrap items-center gap-3 rounded-lg border border-line bg-white p-4"><Star className="size-5 shrink-0 text-fire" aria-hidden />{stats.pendingReviews} {stats.pendingReviews === 1 ? "review is" : "reviews are"} waiting for approval.<Link href="/admin/reviews?status=pending" className={linkClass}>Check reviews</Link></p>
       ) : null}
       <ul className="grid grid-cols-2 gap-4 lg:grid-cols-3">
         {tiles.map((tile) => (

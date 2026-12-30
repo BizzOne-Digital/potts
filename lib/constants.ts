@@ -39,6 +39,10 @@ export const EMAIL_STATUS_LABELS: Record<EmailStatus, string> = {
   not_configured: "Email not set up",
 };
 
+export const REVIEW_STATUSES = ["pending", "published", "hidden"] as const;
+export type ReviewStatus = (typeof REVIEW_STATUSES)[number];
+export const REVIEW_STATUS_LABELS: Record<ReviewStatus, string> = { pending: "Waiting for approval", published: "Published", hidden: "Hidden" };
+
 export const OTHER_SERVICE = { slug: "other", name: "Other / Not Sure" } as const;
 
 export const MAX_SD_CARD_QUANTITY = 20;

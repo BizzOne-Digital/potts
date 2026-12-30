@@ -63,5 +63,14 @@ export const contactSchema = z.object({
   message: requiredText("Message", 4000).refine((value) => value.length >= 10, "Add a little more detail"),
 });
 
+export const reviewSchema = z.object({
+  submissionId: submissionIdField,
+  name: requiredText("Name", 80),
+  email: emailField,
+  location: optionalText(80),
+  rating: z.coerce.number({ error: "Choose a rating" }).int("Choose a rating").min(1, "Choose a rating").max(5, "Choose a rating"),
+  text: requiredText("Review", 1500).refine((value) => value.length >= 10, "Add a little more detail"),
+});
+
 export type QuoteInput = z.output<typeof quoteSchema>;
 export type ContactInput = z.output<typeof contactSchema>;

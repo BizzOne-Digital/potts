@@ -14,6 +14,8 @@ const schema = new Schema(
     facebookUrl: { type: String },
     instagramUrl: { type: String },
     youtubeUrl: { type: String },
+    /** Hosted payment page, such as a Stripe or PayPal link. */
+    paymentUrl: { type: String },
     /** Records created by the seed script, so deleted items are not re-created. */
     seededKeys: { type: [String], default: [] },
   },

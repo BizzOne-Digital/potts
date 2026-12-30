@@ -1,4 +1,4 @@
-import type { Availability, EmailStatus, PricingType, QuoteStatus, RequestType } from "@/lib/constants";
+import type { Availability, EmailStatus, PricingType, QuoteStatus, RequestType, ReviewStatus } from "@/lib/constants";
 
 export interface ServiceView {
   name: string;
@@ -42,6 +42,7 @@ export interface SettingsView {
   facebookUrl: string;
   instagramUrl: string;
   youtubeUrl: string;
+  paymentUrl: string;
 }
 
 export interface GalleryView {
@@ -104,6 +105,26 @@ export interface MessageView {
   read: boolean;
   archived: boolean;
   emailStatus: EmailStatus;
+  createdAt: string;
+}
+
+export interface PublicReview {
+  id: string;
+  name: string;
+  location: string;
+  rating: number;
+  text: string;
+}
+
+export interface ReviewSummary {
+  items: PublicReview[];
+  count: number;
+  average: number;
+}
+
+export interface ReviewView extends PublicReview {
+  email: string;
+  status: ReviewStatus;
   createdAt: string;
 }
 
